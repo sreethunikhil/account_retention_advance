@@ -1,0 +1,100 @@
+<odoo>
+    <record id="settings_contract" model="ir.ui.view">
+        <field name="name">settings.contract</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id"
+               ref="account.res_config_settings_view_form"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']"
+                   position="inside">
+
+                <block title="Retention and Advance Recovery">
+
+                    <setting string="Retention Receivable Account">
+                        <field name="retention_account_id"/>
+                    </setting>
+
+                    <setting string="Default Retention Percentage">
+                        <field name="retention_percent"/>
+                    </setting>
+
+                    <setting string="Contract Adjustment Journal">
+                        <field name="retention_journal_id"/>
+                    </setting>
+
+                </block>
+
+            </xpath>
+        </field>
+    </record>
+    <record id="move_contract" model="ir.ui.view">
+        <field name="name">move.contract</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Retention and Advance" invisible="move_type not in ('out_invoice', 'out_refund')" name="contract_retention_advance">
+                    <group>
+                        <group>
+                            <field name="contract_order_id" readonly="1" string="Project / Sales Order"/>
+                            <field name="retention_percent" readonly="state != 'draft' or move_type == 'out_refund'" string="Retention (%)"/>
+                            <field name="retention_handover" readonly="state != 'draft' or move_type == 'out_refund'" string="Expected Handover Date"/>
+                            <field name="retention_amount" string="Retention Amount"/>
+                        </group>
+                        <group>
+                            <field name="advance_payment_id" readonly="state != 'draft' or move_type == 'out_refund'" domain="[('contract_is_advance', '=', True), ('company_id', '=', company_id), ('partner_id.commercial_partner_id', '=', commercial_partner_id), ('currency_id', '=', currency_id), ('payment_type', '=', 'inbound'), ('move_id.state', '=', 'posted')]" string="Advance Payment"/>
+                            <field name="advance_method" readonly="state != 'draft' or move_type == 'out_refund'" string="Recovery Method"/>
+                            <field name="advance_percent" invisible="advance_method != 'percent'" readonly="state != 'draft' or move_type == 'out_refund'" string="Recovery (%)"/>
+                            <field name="advance_fixed" invisible="advance_method != 'fixed'" readonly="state != 'draft' or move_type == 'out_refund'" string="Fixed Recovery Amount"/>
+                            <field name="advance_amount" string="Advance Recovery Amount"/>
+                            <field name="contract_payable" string="Amount Payable Now"/>
+                        </group>
+                    </group>
+                    <button name="action_release_retention" type="object" string="Release Retention" invisible="state != 'posted' or move_type != 'out_invoice'" groups="account.group_account_user"/>
+                    <field name="contract_events" readonly="1" groups="account.group_account_user">
+                        <list>
+                            <field name="date"/>
+                            <field name="kind"/>
+                            <field name="entry_id"/>
+                            <field name="amount"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="payment_contract" model="ir.ui.view">
+    <field name="name">account.payment.form.contract</field>
+    <field name="model">account.payment</field>
+    <field name="inherit_id" ref="account.view_account_payment_form"/>
+    <field name="priority">90</field>
+
+    <field name="arch" type="xml">
+        <xpath expr="//field[@name='partner_id']" position="after">
+
+            <field name="contract_is_advance" readonly="state != 'draft'"/>
+
+            <field name="contract_order_id" readonly="state != 'draft'"
+                   domain="[('company_id', '=', company_id),
+                            ('partner_id', '=', partner_id)]"
+                   invisible="not contract_is_advance"/>
+
+        </xpath>
+    </field>
+</record>
+<record id="partner_contract" model="ir.ui.view">
+    <field name="name">res.partner.retention</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="inside">
+            <button name="action_release_retention" type="object" string="Release Retention"
+                    class="oe_stat_button" icon="fa-unlock" groups="account.group_account_user"/>
+        </xpath>
+    </field>
+</record>
+</odoo>

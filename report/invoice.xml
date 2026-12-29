@@ -1,0 +1,7 @@
+<odoo>
+<template id="contract_invoice" inherit_id="account.report_invoice_document"><xpath expr="//div[@id='total']" position="after"><div t-if="o.move_type == 'out_invoice' and (o.retention_amount or o.advance_amount)" class="mt-2">
+    <table class="table table-sm">
+        <tr><td>Less: Retention</td><td class="text-end"><span t-field="o.retention_amount"/></td>
+        </tr><tr><td>Less: Advance Recovery</td><td class="text-end"><span t-field="o.advance_amount"/></td>
+        </tr><tr><td><strong>Amount payable now</strong></td><td class="text-end"><strong t-field="o.contract_payable"/></td></tr>
+        </table></div></xpath></template></odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_contract_event,contract.event,model_contract_retention_event,account.group_account_user,1,0,0,0
+access_contract_release,contract.release,model_contract_retention_release,account.group_account_user,1,1,1,1
+access_contract_report,contract.report,model_contract_retention_report,account.group_account_user,1,1,1,1

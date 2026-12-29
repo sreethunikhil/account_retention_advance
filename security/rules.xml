@@ -1,0 +1,1 @@
+<odoo><record id="contract_event_company" model="ir.rule"><field name="name">Contract event company</field><field name="model_id" ref="model_contract_retention_event"/><field name="domain_force">[('company_id','in',company_ids)]</field></record></odoo>
